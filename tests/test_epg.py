@@ -23,9 +23,9 @@ class GuideTests(unittest.TestCase):
 
     def test_xml_mapping_ignores_unrelated_and_invalid_programs(self):
         programs = parse_guide(b'''<tv>
-          <programme channel="Canale 5.it" start="20261023090000 +0000" stop="20261023100000 +0000"><title>A &amp; B</title></programme>
+          <programme channel="Canale5.it" start="20261023090000 +0000" stop="20261023100000 +0000"><title>A &amp; B</title></programme>
           <programme channel="unrelated"><title>Other</title></programme>
-          <programme channel="Canale 5.it" start="bad"><title>Invalid</title></programme>
+          <programme channel="Canale5.it" start="bad"><title>Invalid</title></programme>
         </tv>''')
         self.assertEqual(programs['5'][0]['title'], 'A & B')
         self.assertEqual(sum(map(len, programs.values())), 1)
@@ -68,8 +68,8 @@ class GuideTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_guide(b'<!DOCTYPE tv><tv/>')
 
-    def test_italy8_identifiers_for_all_six_channels(self):
-        identifiers = ['Canale 5.it', 'Italia Uno.it', 'TV8.it', 'NOVE.it', 'canale 20.it', 'DMAX.it']
+    def test_italy_identifiers_for_all_six_channels(self):
+        identifiers = ['Canale5.it', 'Italia1.it', 'Tv8.it', 'Nove.it', '20Mediaset.it', 'Dmax.it']
         xml = '<tv>' + ''.join(
             '<programme channel="'+identifier+'" start="20261024090000 +0000" stop="20261024100000 +0000"><title>Today '+identifier+'</title></programme>'
             for identifier in identifiers) + '</tv>'
@@ -80,12 +80,13 @@ class GuideTests(unittest.TestCase):
     def test_old_source_cache_cannot_reappear_after_migration(self):
         self.guide.update()
         saved = json.loads(self.path.read_text())
-        saved['source'] = 'https://www.open-epg.com/files/italy5.xml.gz'
+        saved['source'] = 'https://www.open-epg.com/files/italy8.xml.gz'
         self.path.write_text(json.dumps(saved))
         loaded = Guide(self.path, clock=lambda: self.now)
         self.assertIsNone(loaded.snapshot()['updated_at'])
         self.assertTrue(all(c['current'] is None and c['next'] is None for c in loaded.snapshot()['channels']))
-        self.assertTrue(SOURCE.endswith('/italy8.xml.gz'))
+        self.assertTrue(SOURCE.endswith('/italy.xml.gz'))
+        self.assertEqual(loaded.snapshot()['source'], 'Open-EPG · Italy')
 
     def test_download_time_does_not_hide_old_source_file(self):
         self.guide.fetch = lambda: Feed(self.data, self.now - 3*86400)

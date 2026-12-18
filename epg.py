@@ -12,11 +12,12 @@ from pathlib import Path
 
 # italy5 labels yesterday's listings as today (audit 2026-10-24); italy3 also
 # has timezone errors. Never silently fall back to either feed or shift dates.
-# italy8 checked against broadcaster listings for C5, Italia1, TV8 and 20.
-SOURCE = 'https://www.open-epg.com/files/italy8.xml.gz'
-FAVORITES = [('5', 'Canale 5', 'Canale 5.it'), ('6', 'Italia 1', 'Italia Uno.it'),
-             ('8', 'TV8', 'TV8.it'), ('9', 'NOVE', 'NOVE.it'), ('20', '20 Mediaset', 'canale 20.it'),
-             ('52', 'DMAX', 'DMAX.it')]
+# Open-EPG consolidated italy*.xml.gz into italy.xml.gz (italy8 now returns 404).
+# Checked against broadcaster listings for all six favorites (2026-12-18).
+SOURCE = 'https://www.open-epg.com/files/italy.xml.gz'
+FAVORITES = [('5', 'Canale 5', 'Canale5.it'), ('6', 'Italia 1', 'Italia1.it'),
+             ('8', 'TV8', 'Tv8.it'), ('9', 'NOVE', 'Nove.it'), ('20', '20 Mediaset', '20Mediaset.it'),
+             ('52', 'DMAX', 'Dmax.it')]
 # Provider updates daily and asks clients to download once a day.
 INTERVAL = 86400
 RETRY_INTERVAL = 21600
@@ -145,7 +146,7 @@ class Guide:
                 current = next((p for p in items if p['start'] <= now < p['end']), None)
                 upcoming = next((p for p in items if p['start'] > now), None)
                 channels.append({'number': number, 'name': name, 'current': current, 'next': upcoming})
-            return {'source': 'Open-EPG · Italy 8', 'source_url': SOURCE,
+            return {'source': 'Open-EPG · Italy', 'source_url': SOURCE,
                     'updated_at': self.updated or None, 'downloaded_at': self.updated or None,
                     'source_updated_at': self.source_updated, 'server_time': now,
                     'auto_refresh': self.worker is not None and self.worker.is_alive(),

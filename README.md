@@ -361,7 +361,7 @@ No screen capture starts without the PC user's browser selection.
 
 ## Guide and inferred state
 
-The guide uses Open-EPG's `italy8.xml.gz`, mapped to the six favorites. The server
+The guide uses Open-EPG's `italy.xml.gz`, mapped to the six favorites. The server
 refreshes it independently of browser sessions and preserves the due time across
 restarts. Overdue downloads run when the server starts again. The page polls the
 cache every minute and displays both download time and the source file timestamp.
