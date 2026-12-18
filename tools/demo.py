@@ -17,7 +17,7 @@ def main():
         os.environ['LOCALAPPDATA'] = runtime
         os.environ['TV_HOST'] = '127.0.0.1'
         import server
-        from epg import FAVORITES
+        from epg import ALL_CHANNELS, FAVORITES
 
         class DemoRemote:
             tv = SimpleNamespace(is_alive=lambda: False)
@@ -51,6 +51,27 @@ def main():
                              'current': {'start': now-1200, 'end': now+1800, 'title': title},
                              'next': {'start': now+1800, 'end': now+5400, 'title': 'Il prossimo episodio'}}
                             for (number, name, _), title in zip(FAVORITES, current)]}
+
+            def full_snapshot(self, day=None):
+                now = time.time()
+                today = datetime.fromtimestamp(now).strftime('%Y-%m-%d')
+                return {'source': 'Guida dimostrativa', 'source_url': '',
+                        'updated_at': now - 3600, 'downloaded_at': now - 3600,
+                        'source_updated_at': now - 7200, 'server_time': now,
+                        'stale': False, 'error': None, 'auto_refresh': True,
+                        'next_refresh_at': now + 23*3600,
+                        'days': [today], 'selected_day': day or today,
+                        'channels': [
+                            {'number': number, 'name': name, 'category': category,
+                             'current': {'start': now-1200, 'end': now+1800, 'title': 'Programma in onda',
+                                         'desc': 'Contenuto dimostrativo del palinsesto locale.'},
+                             'next': {'start': now+1800, 'end': now+5400, 'title': 'Prossimo programma'},
+                             'programs': [
+                                 {'start': now-1200, 'end': now+1800, 'title': 'Programma in onda',
+                                  'desc': 'Contenuto dimostrativo del palinsesto locale.'},
+                                 {'start': now+1800, 'end': now+5400, 'title': 'Prossimo programma'},
+                             ]}
+                            for number, name, _, category in ALL_CHANNELS]}
 
         class DemoHealth:
             def snapshot(self, command_busy=False):

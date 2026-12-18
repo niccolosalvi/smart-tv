@@ -2,7 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from epg import Guide, FAVORITES, SOURCE, Feed, parse_guide, parse_time
+from epg import ALL_CHANNELS, CACHE_SCHEMA, Guide, FAVORITES, SOURCE, Feed, parse_guide, parse_time
 
 
 class GuideTests(unittest.TestCase):
@@ -87,6 +87,43 @@ class GuideTests(unittest.TestCase):
         self.assertTrue(all(c['current'] is None and c['next'] is None for c in loaded.snapshot()['channels']))
         self.assertTrue(SOURCE.endswith('/italy.xml.gz'))
         self.assertEqual(loaded.snapshot()['source'], 'Open-EPG · Italy')
+
+    def test_full_catalogue_parse_with_desc_and_day_filter(self):
+        xml = b'''<tv>
+          <programme channel="Rai1.it" start="20261023190000 +0000" stop="20261023200000 +0000">
+            <title>TG1</title><desc> Edizione  della  sera </desc>
+          </programme>
+          <programme channel="MediasetItaliaDue.it" start="20261024080000 +0000" stop="20261024090000 +0000">
+            <title>Serie</title>
+          </programme>
+          <programme channel="Canale5.it" start="20261023090000 +0000" stop="20261023100000 +0000">
+            <title>Mattino</title>
+          </programme>
+        </tv>'''
+        parsed = parse_guide(xml, channels=ALL_CHANNELS, include_desc=True)
+        self.assertEqual(len(parsed), 45)
+        self.assertEqual(parsed['1'][0]['desc'], 'Edizione della sera')
+        self.assertNotIn('desc', parsed['49'][0])
+        self.data.update({k: v for k, v in parsed.items() if v})
+        self.assertTrue(self.guide.update())
+        full = self.guide.full_snapshot(day='2026-10-23')
+        self.assertEqual(full['days'], ['2026-10-23', '2026-10-24'])
+        self.assertEqual(len(full['channels']), 45)
+        rai1 = next(c for c in full['channels'] if c['number'] == '1')
+        self.assertEqual([p['title'] for p in rai1['programs']], ['TG1'])
+        it2 = next(c for c in full['channels'] if c['number'] == '49')
+        self.assertEqual(it2['programs'], [])
+
+    def test_old_schema_cache_triggers_refresh_without_losing_favorites(self):
+        self.guide.update()
+        saved = json.loads(self.path.read_text())
+        self.assertEqual(saved['schema'], CACHE_SCHEMA)
+        del saved['schema']
+        self.path.write_text(json.dumps(saved))
+        loaded = Guide(self.path, fetch=lambda: self.data, clock=lambda: self.now)
+        self.assertIsNone(loaded.snapshot()['updated_at'])
+        self.assertIsNotNone(loaded.snapshot()['channels'][0]['current'])
+        self.assertTrue(loaded.update())
 
     def test_download_time_does_not_hide_old_source_file(self):
         self.guide.fetch = lambda: Feed(self.data, self.now - 3*86400)

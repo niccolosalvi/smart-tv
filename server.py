@@ -33,6 +33,7 @@ from ios_setup import load_profile, setup_page
 from native_video import NativeCast
 
 PAGE = (Path(__file__).parent / 'web' / 'index.html').read_text(encoding='utf-8')
+GUIDE_PAGE = (Path(__file__).parent / 'web' / 'palinsesto.html').read_text(encoding='utf-8')
 SCRIPT_ASSETS = {f'/assets/{name}.js': (Path(__file__).parent / 'web' / (name+'.js')).read_text(encoding='utf-8')
                  for name in ('screen', 'share', 'share-worker', 'mp4', 'keyboard',
                               'audio-share', 'audio-capture', 'audio-worker', 'audio-receiver', 'native-share')}
@@ -279,8 +280,19 @@ class Handler(BaseHTTPRequestHandler):
                 'share' if parsed.path == '/share' else 'screen', config, CSRF), 'text/html')
         if parsed.path == '/api/health':
             return self.reply(200, health.snapshot(busy.locked()))
+        if parsed.path in ('/palinsesto', '/guide'):
+            return self.reply(200, GUIDE_PAGE.replace('__CSRF__', CSRF), 'text/html')
         if parsed.path == '/api/epg':
             return self.reply(200, guide.snapshot())
+        if parsed.path == '/api/epg/full':
+            query = parse_qs(parsed.query)
+            day = (query.get('day', [None])[0] or '').strip() or None
+            if day is not None and not re.fullmatch(r'\d{4}-\d{2}-\d{2}', day):
+                return self.reply(400, {'error': 'Data non valida'})
+            try:
+                return self.reply(200, guide.full_snapshot(day=day))
+            except ValueError:
+                return self.reply(400, {'error': 'Data non valida'})
         if parsed.path == '/api/logs':
             if self.headers.get('X-Remote-Key') != CSRF:
                 return self.reply(403, {'error': 'Richiesta non autorizzata'})

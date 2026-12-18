@@ -121,8 +121,10 @@ form button:hover:not(:disabled),.btn-primary:hover:not(:disabled){background:#e
 .numbers{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
 .numbers button{min-height:34px;height:34px;padding:0;font-size:12.5px;font-weight:550;background:var(--surface);color:var(--text-2)}
 
-.fav-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.fav-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
 .fav-hint{font-size:11px;color:var(--dim)}
+.guide-link{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:550;color:var(--text-2);text-decoration:none;border:1px solid var(--line-2);background:var(--surface);border-radius:99px;padding:3px 10px;transition:background .12s,border-color .12s,color .12s}
+.guide-link:hover{background:var(--surface-2);border-color:#3f3f46;color:var(--white)}
 .favorites{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .favorite-wrap{position:relative;display:flex;min-width:0}
 .favorite{width:100%;min-width:0;align-items:stretch;justify-content:flex-start;flex-direction:column;gap:3px;padding:9px 28px 9px 10px;text-align:left;min-height:76px;background:var(--surface);border:1px solid var(--line-2);border-radius:9px}
@@ -370,7 +372,7 @@ footer{display:flex;justify-content:space-between;align-items:center;color:var(-
 
 <div class="fav-header">
 <h2>Preferiti · in onda</h2>
-<span class="fav-hint">Tocca ★ sui canali per personalizzare</span>
+<a class="guide-link" href="/palinsesto">Palinsesto completo →</a>
 </div>
 <div id="favorites" class="favorites" aria-label="Canali preferiti"></div>
 <p id="epg-status" class="epg-status">Caricamento guida TV…</p>

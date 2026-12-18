@@ -212,3 +212,19 @@ class CommandTests(unittest.TestCase):
             self.transport.send.assert_called_once_with(['KEY_RETURN'], 'KEY_RETURN')
             self.assertEqual(data['context']['source'], app)
             self.assertEqual(data['context']['revision'], before['revision'])
+
+    def test_palinsesto_page_and_full_epg_endpoint(self):
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with opener.open(self.base + '/palinsesto', timeout=5) as res:
+            html = res.read().decode('utf-8')
+            self.assertEqual(res.status, 200)
+            self.assertIn(server.CSRF, html)
+            self.assertIn('/api/epg/full', html)
+        with opener.open(self.base + '/api/epg/full?day=2026-12-18', timeout=5) as res:
+            data = json.load(res)
+            self.assertEqual(res.status, 200)
+            self.assertEqual(data['selected_day'], '2026-12-18')
+            self.assertEqual(len(data['channels']), 45)
+        with self.assertRaises(urllib.error.HTTPError) as ctx:
+            opener.open(self.base + '/api/epg/full?day=bad', timeout=5)
+        self.assertEqual(ctx.exception.code, 400)

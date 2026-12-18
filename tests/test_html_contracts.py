@@ -33,10 +33,20 @@ class HTMLContractTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_page_ids_are_unique(self):
-        for name in ('index.html', 'share.html', 'screen.html'):
+        for name in ('index.html', 'share.html', 'screen.html', 'palinsesto.html'):
             with self.subTest(page=name):
                 ids = Page(name).ids
                 self.assertEqual(len(ids), len(set(ids)))
+
+    def test_palinsesto_script_dom_hooks_and_remote_link(self):
+        remote_html = (WEB / 'index.html').read_text(encoding='utf-8')
+        self.assertIn('href="/palinsesto"', remote_html)
+        html = (WEB / 'palinsesto.html').read_text(encoding='utf-8')
+        script = re.search(r'<script nonce="__CSRF__">(.*?)</script>', html, re.S)[1]
+        required = set(re.findall(r"getElementById\('([\w-]+)'\)", script))
+        self.assertFalse(required - set(Page('palinsesto.html').ids))
+        self.assertIn('/api/epg/full', script)
+        self.assertIn('/api/command', script)
 
     def test_capture_page_supplies_shared_script_controls(self):
         script = (WEB / 'share.js').read_text(encoding='utf-8')
