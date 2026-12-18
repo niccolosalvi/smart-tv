@@ -678,7 +678,7 @@ async function command(payload){
  if(pending){logLine('Browser','Clic ignorato: comando già in corso · '+description,{level:'warning'});return}
  const id=newRequestId();pending=true;
  document.querySelectorAll('button[data-key],button[data-channel],button[data-app],button[data-power],button[data-volume],button[data-input],button[data-screen],#channel-form button,#youtube-search-form button,#youtube-url-form button,#youtube-seek-form button,[data-yt-step],select').forEach(b=>{b.setAttribute('aria-disabled','true')});
- status.textContent=payload.context?'Cambio vista…':Object.hasOwn(payload,'youtube_url')?'Avvio video su YouTube…':Object.hasOwn(payload,'youtube_seek')?'Salto al minuto richiesto su YouTube…':'Invio alla TV…';
+ status.textContent=payload.context?'Cambio vista…':Object.hasOwn(payload,'youtube_url')?'Avvio video su YouTube…':Object.hasOwn(payload,'youtube_seek')?'Salto al minuto richiesto su YouTube…':payload.power==='on'?'Accensione TV e verifica risposta…':'Invio alla TV…';
  logLine('Browser → Server',description+' · invio HTTP',{request_id:id});
  const start=performance.now();
  try{
@@ -695,7 +695,8 @@ async function command(payload){
   else if(Object.hasOwn(payload,'youtube_search')){status.textContent=data.status==='demo'?'Demo: nessuna ricerca inviata alla TV.':'Ricerca inviata a YouTube sulla TV. Usa le frecce per scegliere un video.'}
   else if(payload.context){status.textContent='Vista aggiornata. Nessun comando inviato alla TV.'}
   else if(payload.screen){status.textContent='Apertura del ricevitore richiesta sulla TV. Caricamento pagina non confermato.'}
-  else{status.textContent=payload.power?(payload.power==='on'?'Risveglio via rete inviato. Attendi alcuni secondi e verifica la TV.':'Spegnimento richiesto con pressione breve Power. Verifica la TV.'):payload.app?`${data.app_name}: apertura richiesta · ${roundtrip} ms. Vista adattata; riproduzione non verificata.`:`Inviato · ${roundtrip} ms complessivi. Effetto sullo schermo non confermato.`;if(payload.key||payload.channel||payload.volume||payload.source)document.querySelector('#connection').textContent='Socket connesso'}
+  else if(payload.power==='on'){status.textContent=data.note||(data.verified?'TV accesa e confermata.':'Risveglio via rete inviato. Attendi alcuni secondi e verifica la TV.')}
+  else{status.textContent=payload.power?'Spegnimento richiesto con pressione breve Power. Verifica la TV.':payload.app?`${data.app_name}: apertura richiesta · ${roundtrip} ms. Vista adattata; riproduzione non verificata.`:`Inviato · ${roundtrip} ms complessivi. Effetto sullo schermo non confermato.`;if(payload.key||payload.channel||payload.volume||payload.source)document.querySelector('#connection').textContent='Socket connesso'}
   return data;
  }catch(e){status.textContent='Operazione non confermata: '+e.message+'. Nessun tentativo automatico.';logLine('Browser','Errore: '+e.message+' · nessun reinvio automatico; la TV potrebbe aver già ricevuto il comando',{request_id:id,level:'error'});lastRevision=null;return null}
  finally{pending=false;document.querySelectorAll('[aria-disabled="true"]').forEach(b=>b.removeAttribute('aria-disabled'));await refresh();readLogs()}
