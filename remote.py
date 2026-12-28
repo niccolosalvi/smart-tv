@@ -42,7 +42,7 @@ ALLOWED = {f'KEY_{d}' for d in range(10)} | {
     'KEY_UP', 'KEY_DOWN', 'KEY_LEFT', 'KEY_RIGHT', 'KEY_ENTER', 'KEY_RETURN',
     'KEY_EXIT', 'KEY_HOME', 'KEY_MENU', 'KEY_SOURCE', 'KEY_GUIDE', 'KEY_INFO',
     'KEY_CH_LIST', 'KEY_PLAY', 'KEY_PAUSE', 'KEY_STOP', 'KEY_REWIND', 'KEY_FF', 'KEY_TV',
-    'KEY_HDMI1'}
+    'KEY_DTV', 'KEY_HDMI', 'KEY_HDMI1'}
 
 def record(action, started, status, **extra):
     item = dict(timestamp=datetime.now(timezone.utc).isoformat(), action=action,
@@ -640,14 +640,17 @@ class Remote:
                 raise RuntimeError(type(exc).__name__) from None
 
     def switch_to_tv(self):
-        # Some Tizen apps ignore KEY_TV while foregrounded. Allow time to exit
-        # the app before selecting TV, then dismiss any leftover overlay.
-        return self.send(['KEY_EXIT', 'KEY_TV', 'KEY_EXIT'], 'source:tv',
-                         pauses=[2.0, 0.35, 0.35])
+        # Some Tizen apps ignore tuner keys while foregrounded, and this
+        # UE49KS7000 ignores KEY_TV/KEY_DTV from HDMI; KEY_CHUP reliably
+        # switches the TV back to the antenna tuner from HDMI.
+        return self.send(['KEY_EXIT', 'KEY_CHUP'], 'source:tv',
+                         pauses=[2.0, 0.35])
 
     def switch_to_pc(self):
-        return self.send(['KEY_EXIT', 'KEY_HDMI1', 'KEY_EXIT'], 'source:pc:hdmi1',
-                         pauses=[2.0, 0.35, 0.35])
+        # Samsung 2016 Tizen (KS7000) ignores discrete KEY_HDMI1 over WebSocket;
+        # KEY_HDMI switches/cycles active HDMI inputs without a trailing KEY_EXIT.
+        return self.send(['KEY_EXIT', 'KEY_HDMI'], 'source:pc:hdmi',
+                         pauses=[2.0, 0.35])
 
     def open_screen(self, url, reuse=False):
         # Only the local receiver is allowed, never an arbitrary browsing URL.

@@ -121,10 +121,12 @@ form button:hover:not(:disabled),.btn-primary:hover:not(:disabled){background:#e
 .numbers{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
 .numbers button{min-height:34px;height:34px;padding:0;font-size:12.5px;font-weight:550;background:var(--surface);color:var(--text-2)}
 
-.fav-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.fav-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
 .fav-hint{font-size:11px;color:var(--dim)}
-.guide-link{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:550;color:var(--text-2);text-decoration:none;border:1px solid var(--line-2);background:var(--surface);border-radius:99px;padding:3px 10px;transition:background .12s,border-color .12s,color .12s}
-.guide-link:hover{background:var(--surface-2);border-color:#3f3f46;color:var(--white)}
+.guide-link{display:inline-flex;align-items:center;gap:6px;min-height:32px;font-size:12px;font-weight:650;letter-spacing:-.01em;color:#09090b;text-decoration:none;border:1px solid #fbbf24;background:linear-gradient(180deg,#fbbf24,#f59e0b);border-radius:99px;padding:5px 13px;box-shadow:0 2px 10px rgba(245,158,11,.26);transition:background .12s,border-color .12s,box-shadow .12s,transform .06s}
+.guide-link:hover{background:linear-gradient(180deg,#fcd34d,#fbbf24);border-color:#fde68a;color:#09090b;box-shadow:0 3px 14px rgba(251,191,36,.36)}
+.guide-link:active{transform:scale(.97)}
+.guide-link .icon{width:14px;height:14px;stroke-width:2.1}
 .favorites{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .favorite-wrap{position:relative;display:flex;min-width:0}
 .favorite{width:100%;min-width:0;align-items:stretch;justify-content:flex-start;flex-direction:column;gap:3px;padding:9px 28px 9px 10px;text-align:left;min-height:76px;background:var(--surface);border:1px solid var(--line-2);border-radius:9px}
@@ -247,7 +249,7 @@ footer{display:flex;justify-content:space-between;align-items:center;color:var(-
  .workspace{grid-template-columns:370px minmax(0,1fr);gap:42px}
  .channel-dir{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
-@media(prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none}}
+@media(prefers-reduced-motion:reduce){button,.guide-link{transition:none}button:active,.guide-link:active{transform:none}}
 </style></head><body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v9m-5.5-7a8 8 0 1 0 11 0"/></symbol>
@@ -372,7 +374,7 @@ footer{display:flex;justify-content:space-between;align-items:center;color:var(-
 
 <div class="fav-header">
 <h2>Preferiti · in onda</h2>
-<a class="guide-link" href="/palinsesto">Palinsesto completo →</a>
+<a class="guide-link" href="/palinsesto"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M8 14h3m2 0h3"/></svg><span>Palinsesto completo →</span></a>
 </div>
 <div id="favorites" class="favorites" aria-label="Canali preferiti"></div>
 <p id="epg-status" class="epg-status">Caricamento guida TV…</p>
@@ -612,7 +614,8 @@ function renderContext(context){
   else button.removeAttribute('aria-current');
  });
  const reasons={tv_verified:'Stato reale verificato dalla TV',unknown:'Sorgente non rilevata · scegli una vista',manual:'Vista manuale · sorgente non verificata',last_request:'Da ultimo comando · verifica in corso',restored:'Vista salvata · verifica in corso',unconfirmed:'Sorgente incerta · tutti i comandi',power_request:'Sorgente non rilevata dopo Power',power_on_default:'Accensione richiesta · vista antenna predefinita'};
- document.querySelector('#context-note').textContent=(reasons[context.basis]||reasons.unknown)
+ const note=(source==='primevideo'&&(context.basis==='last_request'||context.basis==='restored'))?'Da ultimo comando · stato app non esposto dalla TV':(reasons[context.basis]||reasons.unknown);
+ document.querySelector('#context-note').textContent=note
   +(context.channel_requested?' · canale richiesto '+context.channel_requested:'')
   +(context.persisted===false&&context.revision>0?' · memoria temporanea':'');
 }

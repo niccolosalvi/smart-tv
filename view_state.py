@@ -6,6 +6,10 @@ from pathlib import Path
 
 SOURCES = {'unknown', 'tv', 'youtube', 'netflix', 'primevideo', 'pc', 'screen'}
 APP_VIEWS = {'youtube', 'netflix', 'primevideo'}
+# On the UE49KS7000, Prime Video (3201512006785) always reports running=false,
+# visible=false via Samsung REST/DIAL APIs even while open in the foreground.
+UNVERIFIED_APP_VIEWS = {'primevideo'}
+APP_LAUNCH_GRACE_SECONDS = 12.0
 NAVIGATION = {'KEY_HOME', 'KEY_SOURCE', 'KEY_RETURN', 'KEY_EXIT'}
 
 class ViewState:
@@ -84,6 +88,16 @@ class ViewState:
             return self.select('unknown', 'unconfirmed')
         return self.get()
 
+    def _within_launch_grace(self):
+        updated_at = self.state.get('updated_at')
+        if not updated_at:
+            return False
+        try:
+            ts = datetime.fromisoformat(updated_at)
+        except ValueError:
+            return False
+        return (datetime.now(timezone.utc) - ts).total_seconds() < APP_LAUNCH_GRACE_SECONDS
+
     def sync_live(self, tv_online, active_app=None, screen_active=False):
         with self.lock:
             current = self.state['source']
@@ -99,7 +113,11 @@ class ViewState:
                 if current != active_app or basis != 'tv_verified':
                     return self.select(active_app, 'tv_verified')
                 return self.get()
-            # TV is ON, no streaming app is visible in foreground, and screen sharing is not active.
+            # TV is ON, no verifiable streaming app is visible in foreground, and screen sharing is not active.
+            if current in UNVERIFIED_APP_VIEWS:
+                return self.get()
+            if current in APP_VIEWS and basis == 'last_request' and self._within_launch_grace():
+                return self.get()
             if basis == 'manual' and current not in APP_VIEWS | {'screen'}:
                 return self.get()
             if current in APP_VIEWS | {'screen', 'unknown'}:

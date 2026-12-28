@@ -17,8 +17,7 @@ class SourceSwitchTests(unittest.TestCase):
         instance.switch_to_tv()
         self.assertEqual(instance.tv.send_key.call_args_list, [
             call('KEY_EXIT', key_press_delay=2.0),
-            call('KEY_TV', key_press_delay=0.35),
-            call('KEY_EXIT', key_press_delay=0.35)])
+            call('KEY_CHUP', key_press_delay=0.35)])
 
     @patch('remote.record')
     def test_failed_sequence_stops_without_retry(self, record):
@@ -30,13 +29,12 @@ class SourceSwitchTests(unittest.TestCase):
         instance.tv.close.assert_called_once()
 
     @patch('remote.record', return_value={'status': 'sent'})
-    def test_pc_selects_hdmi1_after_exiting_app(self, record):
+    def test_pc_selects_hdmi_after_exiting_app(self, record):
         instance = self.remote()
         instance.switch_to_pc()
         self.assertEqual(instance.tv.send_key.call_args_list, [
             call('KEY_EXIT', key_press_delay=2.0),
-            call('KEY_HDMI1', key_press_delay=0.35),
-            call('KEY_EXIT', key_press_delay=0.35)])
+            call('KEY_HDMI', key_press_delay=0.35)])
 
     @patch('remote.record', return_value={'status': 'sent'})
     def test_volume_request_sends_two_and_only_two_clicks(self, record):

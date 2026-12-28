@@ -98,5 +98,39 @@ class ViewStateTests(unittest.TestCase):
         state = self.view.sync_live(True, None, False)
         self.assertEqual((state['source'], state['basis']), ('unknown', 'manual'))
 
+    def test_sync_live_preserves_primevideo_when_tv_does_not_report_it(self):
+        # Prime Video on UE49KS7000 reports running=false, visible=false even when foregrounded.
+        launched = self.view.after_command({'app': 'primevideo'})
+        self.assertEqual((launched['source'], launched['basis']), ('primevideo', 'last_request'))
+
+        # Repeated live status polls with active_app=None must keep Prime Video mode.
+        synced = self.view.sync_live(True, None, False)
+        self.assertEqual((synced['source'], synced['basis'], synced['revision']),
+                         ('primevideo', 'last_request', launched['revision']))
+
+        # Manual selection of Prime Video also survives status polling.
+        manual = self.view.select('primevideo', 'manual')
+        self.assertEqual(self.view.sync_live(True, None, False)['source'], 'primevideo')
+        self.assertEqual(self.view.sync_live(True, None, False)['revision'], manual['revision'])
+
+        # Switching to a verifiable app, screen sharing, or TV/exit updates normally.
+        self.assertEqual(self.view.sync_live(True, 'netflix', False)['source'], 'netflix')
+        self.view.after_command({'app': 'primevideo'})
+        self.assertEqual(self.view.sync_live(True, None, True)['source'], 'screen')
+        self.view.after_command({'app': 'primevideo'})
+        self.view.after_command({'key': 'KEY_EXIT'})
+        self.assertEqual(self.view.sync_live(True, None, False)['source'], 'tv')
+
+    def test_sync_live_respects_cold_start_grace_for_verifiable_apps(self):
+        self.view.after_command({'app': 'netflix'})
+        # Immediately after launch, cold-starting Netflix should not flicker back to tv.
+        self.assertEqual(self.view.sync_live(True, None, False)['source'], 'netflix')
+        # Once TV confirms Netflix is visible, basis upgrades to tv_verified.
+        verified = self.view.sync_live(True, 'netflix', False)
+        self.assertEqual((verified['source'], verified['basis']), ('netflix', 'tv_verified'))
+        # Once Netflix closes on TV (active_app drops to None), immediately return to tv.
+        exited = self.view.sync_live(True, None, False)
+        self.assertEqual((exited['source'], exited['basis']), ('tv', 'tv_verified'))
+
 if __name__ == '__main__':
     unittest.main()
