@@ -86,7 +86,8 @@ struct ServerEndpoint: Equatable, Hashable, Sendable {
                 var sin = addrPtr.withMemoryRebound(to: sockaddr_in.self, capacity: 1) { $0.pointee }
                 var buffer = [CChar](repeating: 0, count: Int(INET_ADDRSTRLEN))
                 if inet_ntop(AF_INET, &sin.sin_addr, &buffer, socklen_t(INET_ADDRSTRLEN)) != nil {
-                    let resolved = String(cString: buffer)
+                    let utf8Bytes = buffer.prefix(while: { $0 != 0 }).map { UInt8(bitPattern: $0) }
+                    let resolved = String(decoding: utf8Bytes, as: UTF8.self)
                     if !resolved.isEmpty {
                         return resolved
                     }
