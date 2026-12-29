@@ -202,11 +202,13 @@ enum TVPresetChannel: String, AppEnum {
     case r101TV = "67"
 
     // Gli stessi canali per numero. Xcode addestra Siri solo sui titoli, non sui sinonimi:
-    // senza questi casi "Canale 8 in TV" finisce in una ricerca web. "Canale 5" è già un nome.
+    // senza questi casi "Canale 8 in TV" finisce in una ricerca web. Il titolo è il solo numero,
+    // la parola "Canale" sta nella frase: con 45 titoli "Canale N" Siri chiedeva quale canale.
     case number1 = "n1"
     case number2 = "n2"
     case number3 = "n3"
     case number4 = "n4"
+    case number5 = "n5"
     case number6 = "n6"
     case number7 = "n7"
     case number8 = "n8"
@@ -296,50 +298,51 @@ enum TVPresetChannel: String, AppEnum {
         .raiSport: DisplayRepresentation(title: "Rai Sport"),
         .sportitalia: DisplayRepresentation(title: "Sportitalia", synonyms: ["Sport Italia"]),
         .r101TV: DisplayRepresentation(title: "R101 TV", synonyms: ["R101"]),
-        .number1: DisplayRepresentation(title: "Canale 1"),
-        .number2: DisplayRepresentation(title: "Canale 2"),
-        .number3: DisplayRepresentation(title: "Canale 3"),
-        .number4: DisplayRepresentation(title: "Canale 4"),
-        .number6: DisplayRepresentation(title: "Canale 6"),
-        .number7: DisplayRepresentation(title: "Canale 7"),
-        .number8: DisplayRepresentation(title: "Canale 8"),
-        .number9: DisplayRepresentation(title: "Canale 9"),
-        .number20: DisplayRepresentation(title: "Canale 20"),
-        .number21: DisplayRepresentation(title: "Canale 21"),
-        .number22: DisplayRepresentation(title: "Canale 22"),
-        .number23: DisplayRepresentation(title: "Canale 23"),
-        .number24: DisplayRepresentation(title: "Canale 24"),
-        .number25: DisplayRepresentation(title: "Canale 25"),
-        .number26: DisplayRepresentation(title: "Canale 26"),
-        .number27: DisplayRepresentation(title: "Canale 27"),
-        .number28: DisplayRepresentation(title: "Canale 28"),
-        .number29: DisplayRepresentation(title: "Canale 29"),
-        .number30: DisplayRepresentation(title: "Canale 30"),
-        .number31: DisplayRepresentation(title: "Canale 31"),
-        .number33: DisplayRepresentation(title: "Canale 33"),
-        .number34: DisplayRepresentation(title: "Canale 34"),
-        .number35: DisplayRepresentation(title: "Canale 35"),
-        .number36: DisplayRepresentation(title: "Canale 36"),
-        .number37: DisplayRepresentation(title: "Canale 37"),
-        .number38: DisplayRepresentation(title: "Canale 38"),
-        .number39: DisplayRepresentation(title: "Canale 39"),
-        .number40: DisplayRepresentation(title: "Canale 40"),
-        .number41: DisplayRepresentation(title: "Canale 41"),
-        .number42: DisplayRepresentation(title: "Canale 42"),
-        .number43: DisplayRepresentation(title: "Canale 43"),
-        .number44: DisplayRepresentation(title: "Canale 44"),
-        .number46: DisplayRepresentation(title: "Canale 46"),
-        .number47: DisplayRepresentation(title: "Canale 47"),
-        .number48: DisplayRepresentation(title: "Canale 48"),
-        .number49: DisplayRepresentation(title: "Canale 49"),
-        .number50: DisplayRepresentation(title: "Canale 50"),
-        .number51: DisplayRepresentation(title: "Canale 51"),
-        .number52: DisplayRepresentation(title: "Canale 52"),
-        .number54: DisplayRepresentation(title: "Canale 54"),
-        .number56: DisplayRepresentation(title: "Canale 56"),
-        .number58: DisplayRepresentation(title: "Canale 58"),
-        .number60: DisplayRepresentation(title: "Canale 60"),
-        .number67: DisplayRepresentation(title: "Canale 67")
+        .number1: DisplayRepresentation(title: "1", subtitle: "Rai 1", synonyms: ["uno"]),
+        .number2: DisplayRepresentation(title: "2", subtitle: "Rai 2", synonyms: ["due"]),
+        .number3: DisplayRepresentation(title: "3", subtitle: "Rai 3", synonyms: ["tre"]),
+        .number4: DisplayRepresentation(title: "4", subtitle: "Rete 4", synonyms: ["quattro"]),
+        .number5: DisplayRepresentation(title: "5", subtitle: "Canale 5", synonyms: ["cinque"]),
+        .number6: DisplayRepresentation(title: "6", subtitle: "Italia 1", synonyms: ["sei"]),
+        .number7: DisplayRepresentation(title: "7", subtitle: "La7", synonyms: ["sette"]),
+        .number8: DisplayRepresentation(title: "8", subtitle: "TV8", synonyms: ["otto"]),
+        .number9: DisplayRepresentation(title: "9", subtitle: "Nove"),
+        .number20: DisplayRepresentation(title: "20", subtitle: "20 Mediaset"),
+        .number21: DisplayRepresentation(title: "21", subtitle: "Rai 4", synonyms: ["ventuno"]),
+        .number22: DisplayRepresentation(title: "22", subtitle: "Iris", synonyms: ["ventidue"]),
+        .number23: DisplayRepresentation(title: "23", subtitle: "Rai 5", synonyms: ["ventitré"]),
+        .number24: DisplayRepresentation(title: "24", subtitle: "Rai Movie", synonyms: ["ventiquattro"]),
+        .number25: DisplayRepresentation(title: "25", subtitle: "Rai Premium", synonyms: ["venticinque"]),
+        .number26: DisplayRepresentation(title: "26", subtitle: "Cielo", synonyms: ["ventisei"]),
+        .number27: DisplayRepresentation(title: "27", subtitle: "Twentyseven"),
+        .number28: DisplayRepresentation(title: "28", subtitle: "TV2000", synonyms: ["ventotto"]),
+        .number29: DisplayRepresentation(title: "29", subtitle: "La7d", synonyms: ["ventinove"]),
+        .number30: DisplayRepresentation(title: "30", subtitle: "La5", synonyms: ["trenta"]),
+        .number31: DisplayRepresentation(title: "31", subtitle: "Real Time", synonyms: ["trentuno"]),
+        .number33: DisplayRepresentation(title: "33", subtitle: "Food Network", synonyms: ["trentatré"]),
+        .number34: DisplayRepresentation(title: "34", subtitle: "Cine34", synonyms: ["trentaquattro"]),
+        .number35: DisplayRepresentation(title: "35", subtitle: "Focus", synonyms: ["trentacinque"]),
+        .number36: DisplayRepresentation(title: "36", subtitle: "RTL 102.5", synonyms: ["trentasei"]),
+        .number37: DisplayRepresentation(title: "37", subtitle: "Warner TV", synonyms: ["trentasette"]),
+        .number38: DisplayRepresentation(title: "38", subtitle: "Giallo", synonyms: ["trentotto"]),
+        .number39: DisplayRepresentation(title: "39", subtitle: "Top Crime", synonyms: ["trentanove"]),
+        .number40: DisplayRepresentation(title: "40", subtitle: "Boing", synonyms: ["quaranta"]),
+        .number41: DisplayRepresentation(title: "41", subtitle: "K2", synonyms: ["quarantuno"]),
+        .number42: DisplayRepresentation(title: "42", subtitle: "Rai Gulp", synonyms: ["quarantadue"]),
+        .number43: DisplayRepresentation(title: "43", subtitle: "Rai Yoyo", synonyms: ["quarantatré"]),
+        .number44: DisplayRepresentation(title: "44", subtitle: "Frisbee", synonyms: ["quarantaquattro"]),
+        .number46: DisplayRepresentation(title: "46", subtitle: "Cartoonito", synonyms: ["quarantasei"]),
+        .number47: DisplayRepresentation(title: "47", subtitle: "Super!", synonyms: ["quarantasette"]),
+        .number48: DisplayRepresentation(title: "48", subtitle: "Rai News 24", synonyms: ["quarantotto"]),
+        .number49: DisplayRepresentation(title: "49", subtitle: "Mediaset Italia 2", synonyms: ["quarantanove"]),
+        .number50: DisplayRepresentation(title: "50", subtitle: "Sky TG24", synonyms: ["cinquanta"]),
+        .number51: DisplayRepresentation(title: "51", subtitle: "TGCOM24", synonyms: ["cinquantuno"]),
+        .number52: DisplayRepresentation(title: "52", subtitle: "DMAX", synonyms: ["cinquantadue"]),
+        .number54: DisplayRepresentation(title: "54", subtitle: "Rai Storia", synonyms: ["cinquantaquattro"]),
+        .number56: DisplayRepresentation(title: "56", subtitle: "HGTV", synonyms: ["cinquantasei"]),
+        .number58: DisplayRepresentation(title: "58", subtitle: "Rai Sport", synonyms: ["cinquantotto"]),
+        .number60: DisplayRepresentation(title: "60", subtitle: "Sportitalia", synonyms: ["sessanta"]),
+        .number67: DisplayRepresentation(title: "67", subtitle: "R101 TV", synonyms: ["sessantasette"])
     ]
 
     /// Numero da inviare al server, uguale per il nome e per il numero del canale.
@@ -854,6 +857,7 @@ struct SalottoAppShortcuts: AppShortcutsProvider {
             intent: SwitchPresetChannelIntent(),
             phrases: [
                 "\(\.$channel) in \(.applicationName)",
+                "Canale \(\.$channel) in \(.applicationName)",
                 "Metti \(\.$channel) su \(.applicationName)",
                 "Cambia su \(\.$channel) con \(.applicationName)"
             ],
@@ -876,6 +880,7 @@ struct SalottoAppShortcuts: AppShortcutsProvider {
             intent: WhatsOnTVIntent(),
             phrases: [
                 "Cosa c'è su \(\.$channel) in \(.applicationName)",
+                "Cosa c'è su Canale \(\.$channel) in \(.applicationName)",
                 "Cosa danno su \(\.$channel) in \(.applicationName)"
             ],
             shortTitle: "Cosa c'è in TV",
