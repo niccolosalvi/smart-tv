@@ -67,6 +67,7 @@ final class RemoteStore {
     // MARK: - Navigation & Modal State
 
     var showServerSetup: Bool = false
+    var requestedTab: AppTab?
 
     // MARK: - Live TV & Server Status
 
@@ -476,6 +477,34 @@ final class RemoteStore {
         storyboard.syncVideo(id: videoId, client: client)
         let result = await send(.youtubeURL(trimmed))
         return result != nil
+    }
+
+    func handleIncomingURL(_ url: URL) {
+        guard url.scheme?.lowercased() == "salotto",
+              let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        else {
+            return
+        }
+        guard url.host?.lowercased() == "youtube" else { return }
+
+        requestedTab = .remote
+        let queryItems = components.queryItems ?? []
+        let launched = queryItems.first(where: { $0.name == "launched" })?.value == "1"
+
+        if launched, let videoId = queryItems.first(where: { $0.name == "videoId" })?.value,
+           YouTubeInputValidator.isValidVideoID(videoId)
+        {
+            storyboard.syncVideo(id: videoId, client: client)
+            presentToast(title: "YouTube avviato sulla TV", tone: .success, autoDismissAfter: 2.2)
+            Task { await refreshStatus() }
+            return
+        }
+
+        if let rawURL = queryItems.first(where: { $0.name == "url" })?.value, !rawURL.isEmpty {
+            Task {
+                _ = await sendYouTubeDirectURL(rawURL)
+            }
+        }
     }
 
     func sendYouTubeSeek(seconds: Int) async -> Bool {

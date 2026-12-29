@@ -47,6 +47,12 @@ struct RootTabView: View {
         .sheet(isPresented: $bindableStore.showServerSetup) {
             ServerSetupSheet()
         }
+        .onChange(of: store.requestedTab) { _, target in
+            if let target {
+                selectedTab = target
+                store.requestedTab = nil
+            }
+        }
         .overlay(alignment: .topLeading) {
             if let toast = store.activeToast {
                 CommandToastPill(toast: toast) {

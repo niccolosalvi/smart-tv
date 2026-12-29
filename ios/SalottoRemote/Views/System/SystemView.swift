@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 
 /// Tab Sistema: diagnostica di sola lettura del Raspberry Pi / server Python,
@@ -164,6 +165,30 @@ struct SystemView: View {
                     Text("Diagnostica comandi")
                 } footer: {
                     Text(store.logHealthMessage)
+                }
+
+                // Siri e Comandi Rapidi
+                Section {
+                    ShortcutsLink()
+                        .shortcutsLinkStyle(.automatic)
+
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Esempi vocali con Siri")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                        Text("• «Accendi la TV in Salotto» / «Spegni la TV in Salotto»")
+                        Text("• «Metti Rai 1 su Salotto» / «Metti Canale 5 su Salotto»")
+                        Text("• «Apri YouTube sulla TV con Salotto»")
+                        Text("• «Alza il volume della TV con Salotto» / «Muto con Salotto»")
+                        Text("• «Metti in pausa la TV con Salotto»")
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.primary)
+                    .padding(.vertical, 2)
+                } header: {
+                    Text("Siri e Comandi Rapidi")
+                } footer: {
+                    Text("Puoi anche assegnare questi comandi al Tasto Azione o creare automazioni nell’app Comandi Rapidi.")
                 }
 
                 // Preferenze app
