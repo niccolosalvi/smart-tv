@@ -49,6 +49,24 @@ class SourceSwitchTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 volume_keys(value)
 
+    def test_set_volume_confirms_with_read_back(self):
+        for read, verified in [({'return_value': 20}, True), ({'return_value': 12}, False),
+                               ({'side_effect': OSError}, False)]:
+            with patch('remote.TVVolume') as tv, \
+                    patch('remote.record', side_effect=lambda action, start, status, **extra: extra):
+                tv.return_value.get.configure_mock(**read)
+                result = self.remote().set_volume(20)
+                tv.return_value.set.assert_called_once_with(20)
+                self.assertIs(result['verified'], verified)
+
+    @patch('remote.record')
+    def test_set_volume_failure_is_not_retried(self, record):
+        with patch('remote.TVVolume') as tv:
+            tv.return_value.set.side_effect = OSError
+            with self.assertRaisesRegex(RuntimeError, 'OSError'):
+                self.remote().set_volume(20)
+            tv.return_value.set.assert_called_once_with(20)
+
     @patch('remote.record', return_value={'status': 'sent'})
     def test_open_screen_uses_native_browser_url_without_navigation_keys(self, record):
         instance = self.remote()

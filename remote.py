@@ -14,6 +14,7 @@ from urllib.parse import urlencode, urlsplit
 
 from samsungtvws import SamsungTVWS
 from diagnostics import timeline, tv_event
+from native_video import TVVolume
 from text_input import (
     extract_youtube_video_id,
     validate_youtube_seek,
@@ -231,6 +232,26 @@ class Remote:
                 self.tv.close()
                 record(action or ','.join(keys), start, 'error', error_type=type(exc).__name__)
                 raise RuntimeError(type(exc).__name__) from None
+
+    def set_volume(self, level):
+        level = volume_level(level)
+        with self.lock:
+            start = time.perf_counter()
+            tv = TVVolume(HOST)
+            try:
+                timeline.emit('Server → TV', f'UPnP SetVolume {level}')
+                tv.set(level)
+            except Exception as exc:
+                record('volume_level:' + str(level), start, 'error', error_type=type(exc).__name__)
+                raise RuntimeError(type(exc).__name__) from None
+            # The command was accepted: a failed read-back must not report it as failed.
+            try:
+                verified = tv.get() == level
+            except Exception:
+                verified = False
+            return record('volume_level:' + str(level), start, 'sent', transport='upnp', verified=verified,
+                          note='Volume confermato dalla TV' if verified else
+                          'Volume inviato; livello non confermato dalla TV')
 
     def search_youtube(self, query):
         body = youtube_search_payload(query)
@@ -771,6 +792,15 @@ def channel_keys(channel):
     if not value.isascii() or not value.isdigit() or not 1 <= len(value) <= 4 or int(value) == 0:
         raise ValueError('Inserisci un canale da 1 a 9999')
     return [f'KEY_{digit}' for digit in value] + ['KEY_ENTER']
+
+
+MAX_VOLUME_LEVEL = 50  # Guards against misheard voice commands.
+
+
+def volume_level(level):
+    if type(level) is not int or not 0 <= level <= MAX_VOLUME_LEVEL:
+        raise ValueError(f'Volume da 0 a {MAX_VOLUME_LEVEL}')
+    return level
 
 
 def volume_keys(step):

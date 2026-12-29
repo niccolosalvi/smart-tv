@@ -40,6 +40,7 @@ class CommandTests(unittest.TestCase):
         self.transport.close_screen.return_value = {'status': 'sent'}
         self.transport.search_youtube.return_value = {'status': 'sent', 'transport': 'dial'}
         self.transport.play_youtube_url.return_value = {'status': 'sent', 'transport': 'rest+ws+dial'}
+        self.transport.set_volume.return_value = {'status': 'sent', 'transport': 'upnp', 'verified': True}
         self.transport.seek_youtube.return_value = {'status': 'sent', 'transport': 'lounge', 'seconds': 390}
         for name, value in [('remote', self.transport),
                             ('view', ViewState(Path(folder.name)/'view.json'))]:
@@ -82,6 +83,27 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(code, 200)
         self.transport.send.assert_called_once_with(['KEY_VOLDOWN']*2, 'volume:-2')
         self.assertEqual(data['status'], 'sent')
+
+    def test_absolute_volume_uses_dedicated_transport_and_keeps_context(self):
+        server.view.select('netflix')
+        code, data = self.post({'volume_level': 20})
+        self.assertEqual(code, 200)
+        self.transport.set_volume.assert_called_once_with(20)
+        self.transport.send.assert_not_called()
+        self.assertTrue(data['verified'])
+        self.assertEqual(data['context']['source'], 'netflix')
+
+    def test_absolute_volume_rejects_out_of_range_and_coercion(self):
+        for value in [-1, 51, 100, True, '20', 20.0, None, []]:
+            code, _ = self.post({'volume_level': value})
+            self.assertEqual(code, 400, value)
+        self.transport.set_volume.assert_not_called()
+
+    def test_absolute_volume_failure_is_reported(self):
+        self.transport.set_volume.side_effect = RuntimeError('URLError')
+        code, data = self.post({'volume_level': 20})
+        self.assertEqual(code, 502)
+        self.assertEqual(data['error'], 'URLError')
 
     def test_youtube_search_selects_context_without_sending_navigation_keys(self):
         server.view.select('tv')

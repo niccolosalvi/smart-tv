@@ -2,7 +2,7 @@
 
 Client iOS nativo per il telecomando **Salotto** costruito con **SwiftUI** secondo le [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines) aggiornate (iOS 26+, Liquid Glass).
 
-Funziona direttamente con il server Python già attivo sul Raspberry Pi (`server.py`, porta `8765`), senza alcuna modifica lato server.
+Funziona direttamente con il server Python già attivo sul Raspberry Pi (`server.py`, porta `8765`).
 
 ## Requisiti
 
@@ -35,6 +35,23 @@ Funziona direttamente con il server Python già attivo sul Raspberry Pi (`server
   python3 -m tools.demo
   ```
   Nell’app su Simulatore scegli il preset **Demo locale su Simulatore** (`127.0.0.1:8766`).
+
+## Comandi vocali Siri
+
+Sull’iPhone l’app si chiama **TV**, così le frasi restano brevi. `Info.plist` registra anche **Salotto** e **Tele** come nomi alternativi, da usare se Siri confonde «TV» con l’app Apple TV.
+
+| Frase | Effetto |
+|---|---|
+| «Accendi TV» / «Spegni TV» | Accensione e standby |
+| «Netflix in TV» (anche YouTube, Prime Video, PC) | Accende la TV se serve e apre l’app o la sorgente |
+| «Canale 8 in TV» / «Rai 1 in TV» | Accende la TV se serve e sintonizza uno dei 45 canali |
+| «Volume TV 20» | Porta il volume a un livello da 0 a 50 |
+| «Muta TV» | Attiva o disattiva il muto |
+| «Cosa c’è su Rai 1 in TV» | Legge il programma in onda e il successivo, anche a TV spenta |
+
+- «Volume TV [livello]» richiede il comando `volume_level` di `server.py` e il servizio RenderingControl della TV (porta 9197).
+- iOS ammette al massimo 10 App Shortcut per app, tutti già usati. I valori nelle frasi devono essere casi di un `AppEnum`: aggiungendo un canale a `ChannelCatalog`, aggiungilo anche a `TVPresetChannel`, sia per nome sia per numero.
+- Siri viene addestrata solo sui titoli dei casi, non sui `synonyms`. Dopo aver modificato frasi o valori, in Xcode esegui prima *Product → Clean Build Folder*: una compilazione incrementale può lasciare le frasi vecchie.
 
 ## Architettura e scelte HIG (Liquid Glass)
 

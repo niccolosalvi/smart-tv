@@ -14,6 +14,7 @@ from xml.sax.saxutils import escape
 
 class NativeTV:
     namespace = 'urn:schemas-upnp-org:service:AVTransport:1'
+    control = '/upnp/control/AVTransport1'
 
     def __init__(self, host, timeout=5):
         self.base = 'http://'+host+':9197'
@@ -26,7 +27,7 @@ class NativeTV:
         body = ('<?xml version="1.0"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" '
                 's:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"><s:Body>'
                 '<u:{0} xmlns:u="{1}">{2}</u:{0}></s:Body></s:Envelope>'.format(action,self.namespace,params))
-        request = urllib.request.Request(self.base+'/upnp/control/AVTransport1',data=body.encode(),
+        request = urllib.request.Request(self.base+self.control,data=body.encode(),
             headers={'Content-Type':'text/xml; charset="utf-8"','SOAPAction':'"'+self.namespace+'#'+action+'"'})
         with self.opener.open(request,timeout=self.timeout) as response:
             root = ET.fromstring(response.read(65536))
@@ -61,6 +62,18 @@ class NativeTV:
 
     def position(self):
         return self.call('GetPositionInfo')
+
+
+class TVVolume(NativeTV):
+    """Absolute volume through the TV's local RenderingControl service."""
+    namespace = 'urn:schemas-upnp-org:service:RenderingControl:1'
+    control = '/upnp/control/RenderingControl1'
+
+    def get(self):
+        return int(self.call('GetVolume',Channel='Master')['CurrentVolume'])
+
+    def set(self, level):
+        self.call('SetVolume',Channel='Master',DesiredVolume=level)
 
 
 class NativeSession:

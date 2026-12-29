@@ -306,6 +306,7 @@ enum CommandPayload: Encodable, Equatable, Sendable {
     case app(String)
     case power(PowerAction)
     case volume(Int)
+    case volumeLevel(Int)
     case sourcePC
     case screen(ScreenAction)
     case context(TVSource)
@@ -325,6 +326,7 @@ enum CommandPayload: Encodable, Equatable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         case key, channel, app, power, volume, source, screen, context
+        case volumeLevel = "volume_level"
         case youtubeSearch = "youtube_search"
         case youtubeURL = "youtube_url"
         case youtubeSeek = "youtube_seek"
@@ -343,6 +345,8 @@ enum CommandPayload: Encodable, Equatable, Sendable {
             try c.encode(action.rawValue, forKey: .power)
         case .volume(let delta):
             try c.encode(delta, forKey: .volume)
+        case .volumeLevel(let level):
+            try c.encode(level, forKey: .volumeLevel)
         case .sourcePC:
             try c.encode("pc", forKey: .source)
         case .screen(let action):
@@ -375,6 +379,8 @@ enum CommandPayload: Encodable, Equatable, Sendable {
             return "Apri PC · HDMI 1"
         case .volume(let step):
             return "Volume \(step > 0 ? "+" : "")\(step)"
+        case .volumeLevel(let level):
+            return "Volume a \(level)"
         case .key(let code):
             return code
         case .channel(let num):

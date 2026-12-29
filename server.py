@@ -14,7 +14,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
 
-from remote import APPS, HOST, PORT, STATE, Remote, channel_keys, volume_keys
+from remote import APPS, HOST, PORT, STATE, Remote, channel_keys, volume_keys, volume_level
 from view_state import SOURCES, ViewState
 from power_control import power_off, wake
 from diagnostics import timeline, request_id
@@ -413,6 +413,8 @@ class Handler(BaseHTTPRequestHandler):
                 if not isinstance(data['power'], str) or data['power'] not in {'on', 'off'}:
                     raise ValueError('Alimentazione non valida')
                 keys, action = [], 'power:' + data['power']
+            elif 'volume_level' in data:
+                keys, action = [], 'volume_level:' + str(volume_level(data['volume_level']))
             elif 'volume' in data:
                 keys = volume_keys(data['volume'])
                 action = 'volume:' + str(data['volume'])
@@ -465,6 +467,8 @@ class Handler(BaseHTTPRequestHandler):
                     result = remote.close_screen()
             elif 'power' in data:
                 result = wake() if data['power'] == 'on' else power_off(remote)
+            elif 'volume_level' in data:
+                result = remote.set_volume(data['volume_level'])
             elif 'source' in data:
                 result = remote.switch_to_pc()
             elif 'app' in data:
