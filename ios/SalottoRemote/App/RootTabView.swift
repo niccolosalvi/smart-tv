@@ -47,5 +47,21 @@ struct RootTabView: View {
         .sheet(isPresented: $bindableStore.showServerSetup) {
             ServerSetupSheet()
         }
+        .overlay(alignment: .topLeading) {
+            if let toast = store.activeToast {
+                CommandToastPill(toast: toast) {
+                    store.dismissToast()
+                }
+                .padding(.top, 52)
+                .padding(.leading, 16)
+                .padding(.trailing, 48)
+                .transition(
+                    .move(edge: .top)
+                    .combined(with: .opacity)
+                    .combined(with: .scale(scale: 0.92, anchor: .topLeading))
+                )
+            }
+        }
+        .animation(.spring(response: 0.32, dampingFraction: 0.84), value: store.activeToast)
     }
 }

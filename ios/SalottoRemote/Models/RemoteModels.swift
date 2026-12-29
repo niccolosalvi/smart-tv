@@ -408,6 +408,25 @@ enum CommandPayload: Encodable, Equatable, Sendable {
         }
     }
 
+    var compactPendingToastTitle: String {
+        switch self {
+        case .context:
+            return "Cambio vista…"
+        case .youtubeURL:
+            return "Avvio YouTube…"
+        case .youtubeSeek:
+            return "Salto video…"
+        case .youtubeSearch:
+            return "Ricerca YouTube…"
+        case .power(.on):
+            return "Accensione TV…"
+        case .power(.off):
+            return "Spegnimento…"
+        default:
+            return "Invio…"
+        }
+    }
+
     var requestTimeoutSeconds: TimeInterval {
         switch self {
         case .youtubeURL:

@@ -36,13 +36,6 @@ struct RemoteView: View {
                             // Contesto + selettore manuale vista (non invia comandi alla TV)
                             contextCard
 
-                            // Esito comando con distinzione tra richiesta inviata e conferma TV
-                            CommandStatusBanner(
-                                message: store.commandStatusMessage,
-                                tone: store.commandStatusTone,
-                                isPending: store.isCommandPending
-                            )
-
                             // Sezioni adattive secondo la matrice di visibilità
                             let currentSource = store.context.source
 
