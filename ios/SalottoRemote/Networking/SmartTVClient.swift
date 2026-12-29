@@ -44,6 +44,7 @@ struct CommandExecutionResult: Sendable {
 actor SmartTVClient {
     private var endpoint: ServerEndpoint?
     private var resolvedIPv4: String?
+    private var nextResolutionAttempt: ContinuousClock.Instant?
     private var controlKey: String?
     private let session: URLSession
     private let decoder: JSONDecoder
@@ -65,6 +66,7 @@ actor SmartTVClient {
         if self.endpoint != endpoint {
             self.endpoint = endpoint
             self.resolvedIPv4 = nil
+            self.nextResolutionAttempt = nil
             self.controlKey = nil
         }
     }
@@ -281,15 +283,33 @@ actor SmartTVClient {
         guard let endpoint else {
             throw SmartTVClientError.notConfigured
         }
-        if resolvedIPv4 == nil {
-            resolvedIPv4 = endpoint.resolveIPv4()
-        }
-        guard let url = endpoint.url(path: path, queryItems: queryItems, resolvedIPv4: resolvedIPv4) else {
+        let ipv4 = try currentIPv4(for: endpoint)
+        guard let url = endpoint.url(path: path, queryItems: queryItems, resolvedIPv4: ipv4) else {
             throw SmartTVClientError.invalidURL
         }
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeout)
         request.httpMethod = method
         return request
+    }
+
+    /// Restituisce l'IPv4 del server, memorizzando solo le risoluzioni riuscite.
+    /// `server.py` rifiuta gli header `Host` con un nome, quindi senza IPv4 la richiesta non parte.
+    /// Dopo un fallimento attende qualche secondo, perché `getaddrinfo` è bloccante e il polling è frequente.
+    private func currentIPv4(for endpoint: ServerEndpoint) throws -> String {
+        if let resolvedIPv4 { return resolvedIPv4 }
+
+        let unresolved = SmartTVClientError.networkError("Nome \(endpoint.host) non trovato sulla rete locale")
+        if let nextResolutionAttempt, ContinuousClock.now < nextResolutionAttempt {
+            throw unresolved
+        }
+        let candidate = endpoint.resolveIPv4()
+        guard ServerEndpoint.isIPv4Address(candidate) else {
+            nextResolutionAttempt = ContinuousClock.now.advanced(by: .seconds(3))
+            throw unresolved
+        }
+        nextResolutionAttempt = nil
+        resolvedIPv4 = candidate
+        return candidate
     }
 
     private func perform(_ request: URLRequest) async throws -> (Data, Int) {
@@ -304,8 +324,10 @@ actor SmartTVClient {
         } catch let urlError as URLError {
             switch urlError.code {
             case .timedOut:
+                resolvedIPv4 = nil // L'IP potrebbe essere cambiato: la prossima richiesta risolve di nuovo il nome.
                 throw SmartTVClientError.networkError("Tempo scaduto in attesa del server")
             case .cannotConnectToHost, .cannotFindHost, .networkConnectionLost, .notConnectedToInternet:
+                resolvedIPv4 = nil
                 throw SmartTVClientError.networkError("Server non raggiungibile sulla rete locale")
             default:
                 throw SmartTVClientError.networkError(urlError.localizedDescription)

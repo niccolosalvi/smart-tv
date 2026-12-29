@@ -113,6 +113,7 @@ final class RemoteStore {
     private var logCursor: Int = 0
     private var logEpoch: String = ""
     private var isFetchingStatus: Bool = false
+    private var statusGeneration: Int = 0
     private var isFetchingHealth: Bool = false
     private var isFetchingLogs: Bool = false
     private var isFetchingEPG: Bool = false
@@ -368,6 +369,9 @@ final class RemoteStore {
         triggerHaptic()
         let requestId = UUID().uuidString.lowercased()
         isCommandPending = true
+        // Scarta un'eventuale lettura di stato avviata prima del comando: sarebbe già superata.
+        statusGeneration &+= 1
+        isFetchingStatus = false
         commandStatusMessage = payload.pendingStatusMessage
         commandStatusTone = .neutral
         presentToast(title: payload.compactPendingToastTitle, tone: .neutral, isPending: true)
@@ -401,8 +405,7 @@ final class RemoteStore {
             }
 
             applySuccessStatusMessage(for: payload, response: data, roundtripMs: execution.roundtripMs)
-            await refreshStatus()
-            await refreshLogs()
+            refreshAfterCommand()
             return data
         } catch {
             let message = error.localizedDescription
@@ -421,9 +424,17 @@ final class RemoteStore {
                 level: .error
             )
             lastContextRevision = nil
+            refreshAfterCommand()
+            return nil
+        }
+    }
+
+    /// Rilegge stato e log appena il comando termina. Il task parte dopo il `defer` di `send`,
+    /// quindi con `isCommandPending` già azzerato e senza trattenere i pulsanti.
+    private func refreshAfterCommand() {
+        Task {
             await refreshStatus()
             await refreshLogs()
-            return nil
         }
     }
 
@@ -536,12 +547,18 @@ final class RemoteStore {
     func refreshStatus() async {
         guard isConfigured, !isCommandPending, !isFetchingStatus else { return }
         isFetchingStatus = true
-        defer { isFetchingStatus = false }
+        statusGeneration &+= 1
+        let generation = statusGeneration
+        defer {
+            if generation == statusGeneration { isFetchingStatus = false }
+        }
 
         do {
             let s = try await client.fetchStatus()
+            let baseAddress = await client.currentBaseAddress()
+            guard generation == statusGeneration else { return }
             status = s
-            resolvedServerAddress = await client.currentBaseAddress()
+            resolvedServerAddress = baseAddress
             if s.tvOnline {
                 tvPowerIndicator = .on
                 let suffix = s.activeLabel.map { " · \($0)" } ?? ""
@@ -563,6 +580,7 @@ final class RemoteStore {
                 applyContext(updatedContext)
             }
         } catch {
+            guard generation == statusGeneration else { return }
             tvPowerIndicator = .unreachable
             connectionSummary = "Server non raggiungibile"
         }
